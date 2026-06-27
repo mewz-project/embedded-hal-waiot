@@ -1,0 +1,10 @@
+[package]
+name = "embedded-hal-waiot"
+version = "0.1.0"
+edition = "2024"
+description = "Embedded HAL for WebAssembly."
+license = "MIT"
+repository = "https://github.com/mewz-project/embedded-hal-waiot"
+readme = "README.md"
+
+[dependencies]
