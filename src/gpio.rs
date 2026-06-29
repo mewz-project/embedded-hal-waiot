@@ -17,22 +17,26 @@ pub struct Pin<DIR> {
 }
 
 impl Pin<Input> {
-    pub fn new_input(pin: i32) -> Self {
-        unsafe { gpio_set_pin_mode(pin, 0) };
-        Self {
+    pub fn new_input(pin: i32) -> Result<Self, WaiotError> {
+        if unsafe { gpio_set_pin_mode(pin, 0) } != 0 {
+            return Err(WaiotError);
+        }
+        Ok(Self {
             pin,
             _dir: core::marker::PhantomData,
-        }
+        })
     }
 }
 
 impl Pin<Output> {
-    pub fn new_output(pin: i32) -> Self {
-        unsafe { gpio_set_pin_mode(pin, 1) };
-        Self {
+    pub fn new_output(pin: i32) -> Result<Self, WaiotError> {
+        if unsafe { gpio_set_pin_mode(pin, 1) } != 0 {
+            return Err(WaiotError);
+        }
+        Ok(Self {
             pin,
             _dir: core::marker::PhantomData,
-        }
+        })
     }
 }
 

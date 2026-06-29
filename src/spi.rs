@@ -9,12 +9,12 @@ unsafe extern "C" {
     fn spi_device_add(host: i32, cs_gpio: i32, mode: i32, freq_hz: i32) -> i32;
     fn spi_acquire(handle: i32) -> i32;
     fn spi_release(handle: i32) -> i32;
-    fn spi_transfer(handle: i32, tx_ptr: i32, rx_ptr: i32, len: i32) -> i32;
+    fn spi_transfer(handle: i32, tx_ptr: i32, rx_ptr: i32, len: usize) -> i32;
 }
 
 #[link(wasm_import_module = "wasi:delay")]
 unsafe extern "C" {
-    fn delay_ns(ns: i32) -> i32;
+    fn delay_ns(ns: u32) -> i32;
 }
 
 pub struct SpiDevice {
@@ -71,7 +71,12 @@ impl SpiDevice {
         rx_ptr: *mut u8,
         len: usize,
     ) -> Result<(), WaiotError> {
-        let ret = unsafe { spi_transfer(self.handle, tx_ptr as i32, rx_ptr as i32, len as i32) };
+        let ret = unsafe { spi_transfer(self.handle, tx_ptr as i32, rx_ptr as i32, len) };
+        (ret == 0).then_some(()).ok_or(WaiotError)
+    }
+
+    fn delay_raw(&mut self, ns: u32) -> Result<(), WaiotError> {
+        let ret = unsafe { delay_ns(ns) };
         (ret == 0).then_some(()).ok_or(WaiotError)
     }
 }
@@ -105,10 +110,7 @@ impl SpiDeviceTrait for SpiDevice {
                 Operation::TransferInPlace(buf) => {
                     self.transfer_raw(buf.as_ptr(), buf.as_mut_ptr(), buf.len())
                 }
-                Operation::DelayNs(ns) => {
-                    unsafe { delay_ns(*ns as i32) };
-                    Ok(())
-                }
+                Operation::DelayNs(ns) => self.delay_raw(*ns),
             };
 
             if result.is_err() {

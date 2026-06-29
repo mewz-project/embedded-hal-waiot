@@ -11,7 +11,10 @@ const LED_PIN: i32 = 8;
 
 #[unsafe(no_mangle)]
 pub extern "C" fn main() -> i32 {
-    let mut led = Pin::new_output(LED_PIN);
+    let mut led = match Pin::new_output(LED_PIN) {
+        Ok(pin) => pin,
+        Err(_) => return -1,
+    };
     let mut delay = Delay;
 
     loop {
@@ -20,4 +23,9 @@ pub extern "C" fn main() -> i32 {
         led.set_low().ok();
         delay.delay_ms(500);
     }
+}
+
+#[panic_handler]
+fn panic(_info: &core::panic::PanicInfo) -> ! {
+    loop {}
 }

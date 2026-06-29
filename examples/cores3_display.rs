@@ -68,7 +68,10 @@ pub extern "C" fn main() -> i32 {
         Ok(spi) => spi,
         Err(_) => return -1,
     };
-    let dc = Pin::new_output(PIN_DC);
+    let dc = match Pin::new_output(PIN_DC) {
+        Ok(pin) => pin,
+        Err(_) => return -5,
+    };
     let interface = SpiInterface::new(spi, dc, &mut display_buffer);
 
     let mut display = match Builder::new(ILI9342CRgb565, interface)
@@ -80,7 +83,9 @@ pub extern "C" fn main() -> i32 {
         Err(_) => return -2,
     };
 
-    let style = PrimitiveStyleBuilder::new().fill_color(Rgb565::RED).build();
+    let style = PrimitiveStyleBuilder::new()
+        .fill_color(Rgb565::GREEN)
+        .build();
 
     if Rectangle::new(Point::zero(), Size::new(320, 240))
         .into_styled(style)
@@ -146,4 +151,9 @@ fn enable_axp2101_backlight(i2c: &mut I2cBus) -> Result<(), WaiotError> {
     )?;
 
     Ok(())
+}
+
+#[panic_handler]
+fn panic(_info: &core::panic::PanicInfo) -> ! {
+    loop {}
 }

@@ -10,24 +10,24 @@ unsafe extern "C" {
     fn i2c_master_write(
         port: i32,
         addr: i32,
-        write_buff_ptr: i32,
-        write_size: i32,
+        write_buff_ptr: *const u8,
+        write_size: usize,
         ticks_to_wait: i32,
     ) -> i32;
     fn i2c_master_read(
         port: i32,
         addr: i32,
-        read_buff_ptr: i32,
-        read_size: i32,
+        read_buff_ptr: *mut u8,
+        read_size: usize,
         ticks_to_wait: i32,
     ) -> i32;
     fn i2c_master_write_read(
         port: i32,
         addr: i32,
-        write_buff_ptr: i32,
-        write_size: i32,
-        read_buff_ptr: i32,
-        read_size: i32,
+        write_buff_ptr: *const u8,
+        write_size: usize,
+        read_buff_ptr: *mut u8,
+        read_size: usize,
         ticks_to_wait: i32,
     ) -> i32;
 }
@@ -67,8 +67,8 @@ impl I2cBus {
             i2c_master_write(
                 self.port,
                 i32::from(addr),
-                buf.as_ptr() as i32,
-                buf.len() as i32,
+                buf.as_ptr(),
+                buf.len(),
                 self.ticks_to_wait,
             )
         };
@@ -80,8 +80,8 @@ impl I2cBus {
             i2c_master_read(
                 self.port,
                 i32::from(addr),
-                buf.as_mut_ptr() as i32,
-                buf.len() as i32,
+                buf.as_mut_ptr(),
+                buf.len(),
                 self.ticks_to_wait,
             )
         };
@@ -98,10 +98,10 @@ impl I2cBus {
             i2c_master_write_read(
                 self.port,
                 i32::from(addr),
-                write.as_ptr() as i32,
-                write.len() as i32,
-                read.as_mut_ptr() as i32,
-                read.len() as i32,
+                write.as_ptr(),
+                write.len(),
+                read.as_mut_ptr(),
+                read.len(),
                 self.ticks_to_wait,
             )
         };

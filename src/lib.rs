@@ -31,8 +31,3 @@ impl embedded_hal::spi::Error for WaiotError {
         embedded_hal::spi::ErrorKind::Other
     }
 }
-
-#[panic_handler]
-fn panic(_info: &core::panic::PanicInfo) -> ! {
-    loop {}
-}
