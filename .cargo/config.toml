@@ -1,0 +1,10 @@
+[target.wasm32-unknown-unknown]
+rustflags = [
+    # Reduce stack size from the default 1MB to 16KB.
+    # The default stack-size=1MB forces initial-memory to be at least 1MB,
+    # which exceeds the available heap on embedded targets.
+    "-C", "link-arg=-z",
+    "-C", "link-arg=stack-size=16384",
+    # Limit initial linear memory to 1 page (64KB).
+    "-C", "link-arg=--initial-memory=65536",
+]
