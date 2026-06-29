@@ -19,14 +19,20 @@ pub struct Pin<DIR> {
 impl Pin<Input> {
     pub fn new_input(pin: i32) -> Self {
         unsafe { gpio_set_pin_mode(pin, 0) };
-        Self { pin, _dir: core::marker::PhantomData }
+        Self {
+            pin,
+            _dir: core::marker::PhantomData,
+        }
     }
 }
 
 impl Pin<Output> {
     pub fn new_output(pin: i32) -> Self {
         unsafe { gpio_set_pin_mode(pin, 1) };
-        Self { pin, _dir: core::marker::PhantomData }
+        Self {
+            pin,
+            _dir: core::marker::PhantomData,
+        }
     }
 }
 

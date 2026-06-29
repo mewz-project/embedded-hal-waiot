@@ -2,6 +2,8 @@
 
 pub mod delay;
 pub mod gpio;
+pub mod i2c;
+pub mod spi;
 
 #[derive(Debug)]
 pub struct WaiotError;
